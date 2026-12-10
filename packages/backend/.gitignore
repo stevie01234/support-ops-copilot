@@ -37,6 +37,3 @@ coverage.xml
 .mypy_cache/
 .ruff_cache/
 htmlcov/
-
-# OS & editor files (if not already in root .gitignore)
-.DS_Store
