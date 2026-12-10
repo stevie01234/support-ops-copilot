@@ -1,0 +1,10 @@
+.dt {
+    color: var(--color-text-secondary);
+    margin-bottom: 0.15rem;
+}
+
+.dd {
+    margin: 0;
+    font-weight: 500;
+    color: var(--color-text);
+}

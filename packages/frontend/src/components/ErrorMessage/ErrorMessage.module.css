@@ -1,0 +1,40 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-lg);
+    max-width: 600px;
+    width: 100%;
+}
+
+.message {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
+.button {
+    padding: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background-color: transparent;
+    border: 1.5px solid #fca5a5;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.button:hover {
+    background-color: #fee2e2;
+    border-color: #f87171;
+}
+
+.button:focus-visible {
+    outline: 2px solid #ef4444;
+    outline-offset: 2px;
+}
