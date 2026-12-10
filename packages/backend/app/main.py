@@ -1,20 +1,38 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import tickets
+from app.core.config import settings
+from app.db.session import init_db
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    yield
+
 
 app = FastAPI(
     title="Support Operations Copilot",
     version="0.1.0",
-    description="Backend API for the Support Operations Copilot project"
+    description="Backend API for the Support Operations Copilot project",
+    lifespan=lifespan
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(tickets.router, prefix="/api")
+
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "support-ops-backend"}
+    return {
+        "status": "ok",
+        "service": "support-ops-backend"
+    }
