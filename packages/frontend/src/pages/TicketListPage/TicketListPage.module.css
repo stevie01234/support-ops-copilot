@@ -88,7 +88,7 @@
 }
 
 .priorityHigh {
-    background: var(--color-priority-high-bg);
+    background-color: var(--color-priority-high-bg);
     color: var(--color-priority-high-text);
 }
 
