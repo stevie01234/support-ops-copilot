@@ -12,6 +12,8 @@
   --color-primary: #1d4ed8;
   --color-primary-hover: #1e40af;
 
+  --color-error: #dc2626;;
+
   /* Priority */
   --color-priority-low-bg: #f1f5f9;
   --color-priority-low-text: #475569;
@@ -35,7 +37,7 @@
   /* Message bubbles */
   --color-msg-customer-bg: #f8fafc;
   --color-msg-agent-bg: #eff6ff;
-  --color-msg-system-bg: #dbeafe;
+  --color-msg-agent-border: #dbeafe;
 
   /* ===== Spacing ===== */
   --space-1: 0.25rem;
@@ -44,7 +46,8 @@
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --space-7: 2rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
 
   /* ===== Other ===== */
   --radius-sm: 6px;
