@@ -1,0 +1,41 @@
+from datetime import datetime
+from typing import Optional
+from uuid import UUID
+
+from pydantic import BaseModel
+
+from app.models.ticket import TicketPriority, TicketStatus
+
+class CustomerDto(BaseModel):
+    id: UUID
+    name: str
+    email: str
+    plan: str
+    account_status: str
+    notes: Optional[str] = None
+
+class TicketMessageDto(BaseModel):
+    id: UUID
+    sender: str
+    body:str
+    created_at: datetime
+
+class TicketDto(BaseModel):
+    id: UUID
+    subject: str
+    status: TicketStatus
+    priority: TicketPriority
+    category: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    customer: Optional[CustomerDto]
+    messages: list[TicketMessageDto]
+
+class TicketListItem(BaseModel):
+    id: UUID
+    subject: str
+    status: TicketStatus
+    priority: TicketPriority
+    category: Optional[str] = None
+    created_at: datetime
+    customer_name: Optional[str] = None
