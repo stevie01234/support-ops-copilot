@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & uv
+.venv/
+venv/
+ENV/
+env/
+
+# Distribution / packaging / editable builds
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+*.whl
+
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Local databases, logs & runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+/tmp/
+
+# Testing, typing & linting caches
+.pytest_cache/
+.coverage
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+
+# OS & editor files (if not already in root .gitignore)
+.DS_Store
