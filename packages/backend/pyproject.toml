@@ -14,6 +14,7 @@ dependencies = [
     "pgvector>=0.3.6",
     "python-dotenv>=1.0.1",
     "httpx>=0.28.0",
+    "greenlet>=3.1.0",
 
     # LangGraph / LangChain will be added in Phase 2
 ]
