@@ -13,6 +13,8 @@ const TicketListPage = () => {
     const [attempts, setAttempts] = useState(0);
 
     useEffect(() => {
+        setLoading(true);
+        setError(null);
         const controller = new AbortController();
 
         fetchTickets(controller.signal)

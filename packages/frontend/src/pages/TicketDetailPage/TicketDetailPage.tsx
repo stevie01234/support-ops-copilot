@@ -17,6 +17,8 @@ const TicketDetailPage = () => {
     useEffect(() => {
         if (!id) return;
 
+        setLoading(true);
+        setError(null);
         const controller = new AbortController();
 
         fetchTicket(id, controller.signal)
