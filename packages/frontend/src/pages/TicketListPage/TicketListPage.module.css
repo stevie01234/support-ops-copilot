@@ -1,0 +1,119 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-6);
+}
+
+.title {
+    font-size: var(--space-6);
+    font-weight: 700;
+    margin: 0;
+}
+
+.count {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+.tableWrapper {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.table th {
+    text-align: left;
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--color-bg);
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tr:hover td {
+    background-color: var(--color-bg);
+}
+
+.subjectLink {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.subjectLink:hover {
+    text-decoration: underline;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+/* Priority */
+.priorityLow {
+    background: var(--color-priority-low-bg);
+    color: var(--color-priority-low-text);
+}
+
+.priorityMedium {
+    background: var(--color-priority-medium-bg);
+    color: var(--color-priority-medium-text);
+}
+
+.priorityHigh {
+    background: var(--color-priority-high-bg);
+    color: var(--color-priority-high-text);
+}
+
+.priorityUrgent {
+    background: var(--color-priority-urgent-bg);
+    color: var(--color-priority-urgent-text);
+}
+
+/* Status */
+.statusOpen {
+    background: var(--color-status-open-bg);
+    color: var(--color-status-open-text);
+}
+
+.statusPending {
+    background: var(--color-status-pending-bg);
+    color: var(--color-status-pending-text);
+}
+
+.statusResolved {
+    background: var(--color-status-resolved-bg);
+    color: var(--color-status-resolved-text);
+}
+
+.statusClosed {
+    background: var(--color-status-closed-bg);
+    color: var(--color-status-closed-text);
+}

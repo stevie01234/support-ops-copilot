@@ -1,8 +1,8 @@
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     background-color: #fef2f2;
     border: 1px solid #fecaca;
     border-radius: var(--radius-lg);
@@ -14,14 +14,14 @@
     font-size: 0.95rem;
     line-height: 1.4;
     text-align: center;
-    color: var(--color-text-secondary);
+    color: var(--color-error);
 }
 
 .button {
     padding: 0.45rem;
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-error);
     background-color: transparent;
     border: 1.5px solid #fca5a5;
     border-radius: var(--radius-full);

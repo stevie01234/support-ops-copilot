@@ -1,0 +1,115 @@
+.backLink {
+    display: inline-block;
+    margin-bottom: var(--space-5);
+    font-size: 0.875rem;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.backLink:hover {
+    text-decoration: underline;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+}
+
+@media (min-width: 900px) {
+    .layout {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+}
+
+.title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 var(--space-2) 0;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.75rem;
+}
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.message {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+}
+
+.messageCustomer {
+    background: var(--color-msg-customer-bg);
+}
+
+.messageAgent {
+    background: var(--color-msg-agent-bg);
+    border-color: var(--color-msg-agent-border);
+}
+
+.messageHeader {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 0.4rem;
+}
+
+.sender {
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.messageBody {
+    margin: 0;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    color: var(--color-text);
+}
+
+.sideBar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.sidebarTitle {
+    font-size: 1rem;
+    font-weight: 650;
+    margin: 0 0 var(--space-4) 0;
+}
+
+.dl {
+    display: grid;
+    gap: 0.85rem;
+    font-size: 0.875rem;
+}
+
+.placeholder {
+    border: 1px dashed #cbd5e1;
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    background: var(--color-surface);
+}
