@@ -16,6 +16,7 @@ class KnowledgeArticle(SQLModel, table=True):
     content: str = Field(sa_column=Column(Text))
     source: str = "help_center" # useful for citations
     created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
     chunks: list["KnowledgeChunk"] = Relationship(back_populates="article")
 
@@ -23,3 +24,11 @@ class KnowledgeArticle(SQLModel, table=True):
 class KnowledgeChunk(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     article_id: UUID = Field(foreign_key="KnowledgeArticle.id", index=True)
+    content: str = Field(sa_column=Column(Text))
+    chunk_index: int = 0
+    embedding: Optional[list[float]] = Field(
+        default=None, sa_column=Column(Vector(768)) # bge-base-en-v1.5
+    )
+    created_at: datetime = Field(default_factory=utcnow)
+
+    article: Optional[KnowledgeArticle] = Relationship(back_populates="chunks")
