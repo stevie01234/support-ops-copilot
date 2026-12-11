@@ -10,6 +10,8 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 class KnowledgeArticle(SQLModel, table=True):
+    __tablename__ = "knowledge_article"
+
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     title: str
     category: str # billing | account | technical | security | how_to | ...
@@ -22,8 +24,10 @@ class KnowledgeArticle(SQLModel, table=True):
 
 
 class KnowledgeChunk(SQLModel, table=True):
+    __tablename__ = "knowledge_chunk"
+    
     id: UUID = Field(default_factory=uuid4, primary_key=True)
-    article_id: UUID = Field(foreign_key="KnowledgeArticle.id", index=True)
+    article_id: UUID = Field(foreign_key="knowledge_article.id", index=True)
     content: str = Field(sa_column=Column(Text))
     chunk_index: int = 0
     embedding: Optional[list[float]] = Field(

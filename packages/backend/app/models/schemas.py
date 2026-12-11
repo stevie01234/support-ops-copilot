@@ -39,3 +39,12 @@ class TicketListItem(BaseModel):
     category: Optional[str] = None
     created_at: datetime
     customer_name: Optional[str] = None
+
+class SearchResultDto(BaseModel):
+    chunk_id: UUID
+    content: str
+    score: float
+    article_id: UUID
+    article_title: str
+    category: str
+    source: str

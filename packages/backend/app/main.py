@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import tickets
+from app.api import tickets, knowledge
 from app.core.config import settings
 from app.db.session import init_db
 
@@ -29,6 +29,7 @@ app.add_middleware(
 )
 
 app.include_router(tickets.router, prefix="/api")
+app.include_router(knowledge.router, prefix="/api")
 
 @app.get("/health")
 async def health():
