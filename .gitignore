@@ -1,3 +1,5 @@
 # OS & editor files
 .vscode/
-*/.DS_Store
+.DS_Store
+
+.env
