@@ -48,3 +48,14 @@ class SearchResultDto(BaseModel):
     article_title: str
     category: str
     source: str
+
+class StartRunRequestDto(BaseModel):
+    ticket_id: UUID
+
+class RunResponseDto(BaseModel):
+    ticket_id: UUID
+    classification: dict | None = None
+    evidence: list[dict] = []
+    draft: dict | None = None
+    check: dict | None = None
+    error: str | None = None

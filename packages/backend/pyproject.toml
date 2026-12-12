@@ -16,8 +16,9 @@ dependencies = [
     "python-dotenv>=1.0.1",
     "httpx>=0.28.0",
     "greenlet>=3.1.0",
-
-    # LangGraph / LangChain will be added in Phase 2
+    "langgraph>=0.2.0",
+    "langchain-anthropic>=0.3.0",
+    "langchain-core>=0.3.0",
 ]
 
 [project.optional-dependencies]
