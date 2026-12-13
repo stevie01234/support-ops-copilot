@@ -1,7 +1,5 @@
-from typing import Annotated, Optional
+from typing import Optional
 from typing_extensions import TypedDict
-
-from langgraph.graph.message import add_messages
 
 class ClassificationResult(TypedDict):
     category: str
@@ -42,5 +40,3 @@ class CopilotState(TypedDict):
     draft: Optional[DraftResponse]
     check: Optional[CheckResultState]
     error: Optional[str]
-    # Optional: Keep for now, determine later whether this is useful
-    messages: Annotated[list, add_messages]

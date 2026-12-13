@@ -6,6 +6,7 @@ import { fetchTicket } from '../../api/client';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage';
 import Fact from '../../components/Fact/Fact';
+import CopilotPanel from '../../components/CopilotPanel/CopilotPanel';
 
 const TicketDetailPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -97,9 +98,7 @@ const TicketDetailPage = () => {
                         )}
                     </div>
 
-                    <div className={styles.placeholder}>
-                        Copilot panel coming soon
-                    </div>
+                    <CopilotPanel ticketId={ticket.id} />
                 </div>
             </div>
         </div>

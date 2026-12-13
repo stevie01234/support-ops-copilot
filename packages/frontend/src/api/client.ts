@@ -1,4 +1,4 @@
-import type { Ticket, TicketListItem } from "../types/ticket";
+import type { RunResponse, Ticket, TicketListItem } from "../types/ticket";
 
 const API_BASE = "http://localhost:8000/api";
 
@@ -21,6 +21,25 @@ export const fetchTicket = async (
 
     if (!res.ok)
         throw new Error(`Failed to fetch ticket with id: ${id}`);
+
+    return res.json();
+}
+
+export const startRun = async (
+    ticketId: string,
+    signal?: AbortSignal
+): Promise<RunResponse> => {
+    const res = await fetch(`${API_BASE}/runs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: ticketId }),
+        signal,
+    });
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.detail || "Failed to start copilot run");
+    }
 
     return res.json();
 }

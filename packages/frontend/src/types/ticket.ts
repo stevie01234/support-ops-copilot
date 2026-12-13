@@ -38,3 +38,34 @@ export interface Ticket {
     customer: Customer | null;
     messages: TicketMessage[];
 }
+
+export type RunResponse = {
+    ticket_id: string;
+    classification: {
+        category: string;
+        priority: string;
+        confidence: number;
+        reasoning_summary: string;
+    } | null;
+    evidence: Array<{
+        chunk_id: string;
+        content: string;
+        score: number;
+        article_title: string
+        category: string;
+        source: string;
+    }>;
+    draft: {
+        body: string;
+        confidence: number;
+        used_sources: string[];
+    } | null;
+    check: {
+        ok: boolean;
+        confidence: number;
+        issues: string[];
+        requires_human_review: boolean;
+        summary: string;
+    } | null;
+    error: string | null;
+};
