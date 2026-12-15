@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -52,10 +52,20 @@ class SearchResultDto(BaseModel):
 class StartRunRequestDto(BaseModel):
     ticket_id: UUID
 
-class RunResponseDto(BaseModel):
-    ticket_id: UUID
+class StartRunResponseDto(BaseModel):
+    run_id: str
+    status: str
     classification: dict | None = None
     evidence: list[dict] = []
     draft: dict | None = None
     check: dict | None = None
-    error: str | None = None
+
+class ReviewRequestDto(BaseModel):
+    action: Literal["approve", "edit", "reject"]
+    edited_body: str | None = None
+    note: str | None = None
+
+class ReviewResponseDto(BaseModel):
+    run_id: str
+    status: str
+    final_reply: str | None = None

@@ -1,12 +1,17 @@
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.types import interrupt
+
+from uuid import UUID
+from datetime import datetime, timezone
+
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
 from app.db.session import engine
-from app.models.ticket import Ticket
+from app.models.ticket import Ticket, TicketMessage
 from app.graph.state import CopilotState
 from app.graph.schemas import TicketClassification, DraftResponse, CheckResult
 from app.services.embeddings import embed_texts
@@ -316,3 +321,56 @@ Assess the draft."""
         }
     }
 
+def wait_for_review(state: CopilotState) -> dict:
+    """Pause the graph and wait for a human decision"""
+    # Pauses execution until 'resume' is called with a decision payload
+    decision = interrupt({
+        "message": "Review the draft response",
+        "draft": state.get("draft"),
+        "check": state.get("check"),
+        "classification": state.get("classification"),
+    })
+
+    # decision is provided on resume
+    return {
+        "review_decision": decision,
+        "status": "running",
+    }
+
+
+async def record_reply(state: CopilotState) -> dict:
+    """Persists the approved response to the ticket"""
+    decision = state.get("review_decision") or {}
+    action = decision.get("action")
+
+    if action == "reject":
+        return {
+            "status": "rejected",
+            "final_reply": None,
+        }
+
+    draft = state.get("draft") or {}
+    final_body = decision.get("edited_body") or draft.get("body")
+
+    if not final_body:
+        return {
+            "error": "No response body to record",
+            "status": "rejected",
+        }
+
+    ticket_id = UUID(state.get("ticket_id"))
+
+    async with AsyncSession(engine) as session:
+        message = TicketMessage(
+            ticket_id=ticket_id,
+            sender="agent",
+            body=final_body,
+            created_at=datetime.now(timezone.utc),
+        )
+        session.add(message)
+        await session.commit()
+
+    return {
+        "final_reply": final_body,
+        "status": "completed",
+    }

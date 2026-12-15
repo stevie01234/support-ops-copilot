@@ -1,5 +1,7 @@
-from typing import Optional
+from typing import Annotated, Optional
 from typing_extensions import TypedDict
+
+from langgraph.graph.message import add_messages
 
 class ClassificationResult(TypedDict):
     category: str
@@ -31,6 +33,11 @@ class CheckResultState(TypedDict):
     summary: str
 
 
+class ReviewDecision(TypedDict):
+    action: str     # "approve" | "edit" | "reject"
+    edited_body: str | None
+    note: str | None
+
 class CopilotState(TypedDict):
     ticket_id: str
     ticket: Optional[dict]
@@ -39,4 +46,9 @@ class CopilotState(TypedDict):
     evidence: list[RetrievedEvidence]
     draft: Optional[DraftResponse]
     check: Optional[CheckResultState]
+    review_decision: Optional[ReviewDecision]
+    final_reply: Optional[str]
+    status: str     # "running" | "waiting_review" | "completed" | "rejected"
     error: Optional[str]
+    # Optional: Keep for now, determine later whether this is useful
+    messages: Annotated[list, add_messages]
