@@ -69,3 +69,15 @@ export type RunResponse = {
     } | null;
     error: string | null;
 };
+
+export type ReviewRequest = {
+    action: "approve" | "edit" | "reject";
+    edited_body?: string;
+    note?: string;
+};
+
+export type ReviewResponse = {
+    run_id: string;
+    status: "running" | "waiting_review" | "completed" | "rejected";
+    final_reply?: string;
+};

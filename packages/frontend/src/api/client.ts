@@ -1,4 +1,4 @@
-import type { RunResponse, Ticket, TicketListItem } from "../types/ticket";
+import type { ReviewRequest, ReviewResponse, RunResponse, Ticket, TicketListItem } from "../types/ticket";
 
 const API_BASE = "http://localhost:8000/api";
 
@@ -39,6 +39,26 @@ export const startRun = async (
     if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.detail || "Failed to start copilot run");
+    }
+
+    return res.json();
+}
+
+export const submitReview = async (
+    runId: string,
+    payload: ReviewRequest,
+    signal?: AbortSignal
+): Promise<ReviewResponse> => {
+    const res = await fetch(`${API_BASE}/runs/${runId}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal,
+    });
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(typeof data?.detail === "string" ? data.detail : "Review failed");
     }
 
     return res.json();
