@@ -1,31 +1,60 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from uuid import uuid4
+from fastapi import APIRouter, HTTPException, Request
+from langgraph.types import Command
 
-from app.graph.workflow import copilot_graph
-from app.models.schemas import StartRunRequestDto, RunResponseDto
+from app.models.schemas import (
+    StartRunRequestDto, StartRunResponseDto, ReviewRequestDto, ReviewResponseDto
+)
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
-@router.post("", response_model=RunResponseDto)
-async def start_run(body: StartRunRequestDto):
+@router.post("", response_model=StartRunResponseDto)
+async def start_run(body: StartRunRequestDto, request: Request):
+    graph = request.app.state.copilot_graph
+    run_id = str(uuid4())
+    config = {"configurable": {"thread_id": run_id}}
+
     initial_state = {
         "ticket_id": str(body.ticket_id),
         "evidence": [],
-        "messaged": [],
+        "messages": [],
+        "status": "running",
     }
 
-    try:
-        final_state = await copilot_graph.ainvoke(initial_state)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    await graph.ainvoke(initial_state, config=config)
 
-    if final_state.get("error"):
-        raise HTTPException(status_code=400, detail=final_state["error"])
+    # Read state from snapshot
+    snapshot = await graph.aget_state(config)
+    values = snapshot.values
 
-    return RunResponseDto(
-        ticket_id=final_state.get("ticket_id"),
-        classification=final_state.get("classification"),
-        evidence=final_state.get("evidence"),
-        draft=final_state.get("draft"),
-        check=final_state.get("check"),
+    return StartRunResponseDto(
+        run_id=run_id,
+        status="waiting_review",
+        classification=values.get("classification"),
+        evidence=values.get("evidence", []),
+        draft=values.get("draft"),
+        check=values.get("check"),
+    )
+
+
+@router.post("/{run_id}/review", response_model=ReviewResponseDto)
+async def submit_review(run_id: str, body: ReviewRequestDto, request: Request):
+    graph = request.app.state.copilot_graph
+    config = {"configurable": {"thread_id": run_id}}
+
+    decision = {
+        "action": body.action,
+        "edited_body": body.edited_body,
+        "note": body.note,
+    }
+
+    result = await graph.ainvoke(
+        Command(resume=decision),
+        config=config,
+    )
+
+    return ReviewResponseDto(
+        run_id=run_id,
+        status=result.get("status", "completed"),
+        final_reply=result.get("final_reply"),
     )
