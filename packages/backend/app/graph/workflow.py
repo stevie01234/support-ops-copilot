@@ -8,10 +8,10 @@ from app.graph.nodes import (
 
 
 def route_after_review(state: CopilotState) -> str:
-    decision = state.get("review_decision")
+    decision = state.get("review_decision") or {}
     action = decision.get("action")
 
-    if action in {"approved", "edit"}:
+    if action in {"approve", "edit"}:
         return "record_reply"
     
     return END

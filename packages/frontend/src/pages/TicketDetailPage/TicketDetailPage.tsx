@@ -36,6 +36,14 @@ const TicketDetailPage = () => {
         return () => controller.abort();
     }, [id, attempts]);
 
+    const reloadTicket = async () => {
+        if (!id) return;
+
+        const controller = new AbortController();
+        const data = await fetchTicket(id, controller.signal);
+        setTicket(data);
+    };
+
     const retry = () => setAttempts((n) => n + 1);
 
     if (loading)
@@ -97,9 +105,9 @@ const TicketDetailPage = () => {
                             <p>No customer data</p>
                         )}
                     </div>
-
-                    <CopilotPanel ticketId={ticket.id} />
                 </div>
+
+                <CopilotPanel ticketId={ticket.id} onReviewComplete={reloadTicket} />
             </div>
         </div>
            

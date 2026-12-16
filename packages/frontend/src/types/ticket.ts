@@ -40,7 +40,8 @@ export interface Ticket {
 }
 
 export type RunResponse = {
-    ticket_id: string;
+    run_id: string;
+    status: string;
     classification: {
         category: string;
         priority: string;
@@ -67,7 +68,6 @@ export type RunResponse = {
         requires_human_review: boolean;
         summary: string;
     } | null;
-    error: string | null;
 };
 
 export type ReviewRequest = {
@@ -78,6 +78,6 @@ export type ReviewRequest = {
 
 export type ReviewResponse = {
     run_id: string;
-    status: "running" | "waiting_review" | "completed" | "rejected";
-    final_reply?: string;
+    status: string;
+    final_reply: string | null;
 };

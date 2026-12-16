@@ -1,27 +1,35 @@
 import { useState } from 'react';
 import styles from './CopilotPanel.module.css';
-import type { RunResponse } from '../../types/ticket';
-import { startRun } from '../../api/client';
+import type { ReviewResponse, RunResponse } from '../../types/ticket';
+import { startRun, submitReview } from '../../api/client';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 
 type Props = {
     ticketId: string;
+    onReviewComplete?: () => void;  // parent can refetch ticket messages
 };
 
-const CopilotPanel = ({ ticketId }: Props) => {
+const CopilotPanel = ({ ticketId, onReviewComplete }: Props) => {
     const [run, setRun] = useState<RunResponse | null>(null);
+    const [reviewResult, setReviewResult] = useState<ReviewResponse | null>(null);
+    const [editedBody, setEditedBody] = useState("");
     const [loading, setLoading] = useState(false);
+    const [reviewing, setReviewing] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const waitingReview = run?.status === "waiting_review" && !reviewResult;
 
     const handleRun = async () => {
         setLoading(true);
         setError(null);
+        setReviewResult(null);
         const controller = new AbortController();
 
         try {
             const result = await startRun(ticketId, controller.signal);
             setRun(result);
+            setEditedBody(result.draft?.body ?? "");
         } catch (err) {
             if (controller.signal.aborted) 
                 return;
@@ -29,6 +37,38 @@ const CopilotPanel = ({ ticketId }: Props) => {
         } finally {
             if (!controller.signal.aborted)
                 setLoading(false)
+        }
+    };
+
+    const handleReview = async (action: "approve" | "edit" | "reject") => {
+        if (!run?.run_id)
+            return;
+
+        setReviewing(true);
+        setError(null);
+        const controller = new AbortController();
+
+        try {
+            const payload =
+                action === "edit"
+                    ? { action, edited_body: editedBody }
+                    : action === "approve"
+                        ? { action, edited_body: editedBody || run.draft?.body }
+                        : { action };
+            
+            const result = await submitReview(run.run_id, payload, controller.signal);
+            setReviewResult(result);
+
+            if (action === "reject") {
+                onReviewComplete?.();
+            }
+        } catch (err) {
+            if (controller.signal.aborted)
+                return;
+            setError(err instanceof Error ? err.message : "Review failed");
+        } finally {
+            if (!controller.signal.aborted)
+                setReviewing(false);
         }
     };
 
@@ -40,7 +80,7 @@ const CopilotPanel = ({ ticketId }: Props) => {
                     type="button"
                     className={styles.runButton}
                     onClick={handleRun}
-                    disabled={loading}
+                    disabled={loading || reviewing}
                 >
                     {loading ? "Running..." : run ? "Re-run" : "Run Copilot"}
                 </button>
@@ -52,7 +92,12 @@ const CopilotPanel = ({ ticketId }: Props) => {
                 </div>
             )}
 
-            {error && <ErrorMessage message={error} onRetry={handleRun} />}
+            {error && (
+                <ErrorMessage 
+                    message={error} 
+                    onRetry={waitingReview ? undefined : handleRun} 
+                />
+            )}
 
             {!loading && !error && !run && (
                 <p className={styles.placeholder}>
@@ -102,14 +147,27 @@ const CopilotPanel = ({ ticketId }: Props) => {
                         )}
                     </section>
 
-                    {/* Draft */}
+                    {/* Draft / editable reply */}
                     {run.draft && (
                         <section className={styles.section}>
                             <h3 className={styles.sectionTitle}>Suggested Reply</h3>
                             <p className={styles.muted}>
                                 Draft confidence {Math.round(run.draft.confidence * 100)}%
                             </p>
-                            <div className={styles.draftBox}>{run.draft.body}</div>
+
+                            {waitingReview ? (
+                                <textarea
+                                    className={styles.draftEditor}
+                                    value={editedBody}
+                                    onChange={(e) => setEditedBody(e.target.value)}
+                                    rows={10}
+                                />
+                            ) : (
+                                <div className={styles.draftBox}>
+                                    {reviewResult?.final_reply || run.draft.body}
+                                </div>
+                            )}
+
                             {run.draft.used_sources.length > 0 && (
                                 <p className={styles.muted}>
                                     Sources: {run.draft.used_sources.join(", ")}
@@ -146,6 +204,61 @@ const CopilotPanel = ({ ticketId }: Props) => {
                                         <li key={issue}>{issue}</li>
                                     ))}
                                 </ul>
+                            )}
+                        </section>
+                    )}
+
+                    {/* Review actions */}
+                    <section className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Human Review</h3>
+                        <div className={styles.reviewActions}>
+                            <button
+                                type="button"
+                                className={styles.approveButton}
+                                disabled={reviewing || !editedBody.trim()}
+                                onClick={() =>
+                                    handleReview(
+                                        editedBody.trim() === (run.draft?.body ?? "").trim()
+                                            ? "approve"
+                                            : "edit"
+                                    )
+                                }
+                            >
+                                {reviewing ? "Submitting" : "Approve"}
+                            </button>
+
+                            <button
+                                type="button"
+                                className={styles.rejectButton}
+                                disabled={reviewing}
+                                onClick={() => handleReview("reject")}
+                            >
+                                Reject
+                            </button>
+                        </div>
+                        <p className={styles.muted}>
+                            Approve sends the current text to the ticket. Reject ends the run
+                            without sending.
+                        </p>
+                    </section>
+
+                    {/* Final status */}
+                    {reviewResult && (
+                        <section className={styles.section}>
+                            <h3 className={styles.sectionTitle}>Decision</h3>
+                            <div className={styles.metaRow}>
+                                <span
+                                    className={`${styles.pill} ${
+                                        reviewResult.status === "completed"
+                                        ? styles.pillOk
+                                        : styles.pillWarn
+                                    }`}
+                                >
+                                    {reviewResult.status}
+                                </span>
+                            </div>
+                            {reviewResult.final_reply && (
+                                <div className={styles.draftBox}>{reviewResult.final_reply}</div>
                             )}
                         </section>
                     )}
