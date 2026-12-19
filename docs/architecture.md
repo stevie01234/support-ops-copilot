@@ -33,6 +33,7 @@ MCP server
 PostgreSQL + pgvector
 ```
 
+```mermaid
 flowchart LR
   UI[React + TypeScript] -->|REST| API[FastAPI]
   API --> Graph[LangGraph workflow]
@@ -40,6 +41,7 @@ flowchart LR
   MCP --> DB[(PostgreSQL + pgvector)]
   API --> DB
   Graph --> CP[(LangGraph checkpoints)]
+  ```
 
 ---
 
