@@ -10,7 +10,7 @@ Support agents can:
 
 The copilot **never auto-sends** customer replies.
 
---
+---
 
 ## Why this project
 
@@ -21,7 +21,7 @@ Many "AI support" demos are just chat boxes. This one focuses on the parts that 
 - explicit human approval
 - a clean tool boundary via MCP
 
---
+---
 
 ## Architecture
 
