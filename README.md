@@ -72,11 +72,13 @@ PostgreSQL + pgvector
 
 ## Project Structure
 
+```text
 packages/
     frontend/       # React app
     backend/        # FastAPI + LangGraph
     mcp_server/     # MCP tools
 docker_compose.yaml
+```
 
 ---
 
