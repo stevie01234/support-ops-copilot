@@ -16,6 +16,7 @@ from app.graph.state import CopilotState
 from app.graph.schemas import TicketClassification, DraftResponse, CheckResult
 from app.services.embeddings import embed_texts
 from app.models.knowledge import KnowledgeChunk, KnowledgeArticle
+from app.services.mcp_client import call_tool
 
 
 llm = ChatAnthropic(
@@ -28,53 +29,27 @@ async def load_ticket(state: CopilotState) -> dict:
     """Fetch ticket + customer + message."""
     ticket_id = state["ticket_id"]
 
-    async with AsyncSession(engine) as session:
-        query = (
-            select(Ticket)
-            .where(Ticket.id == ticket_id)
-            .options(
-                selectinload(Ticket.customer),
-                selectinload(Ticket.messages),
-            )
-        )
-        result = await session.exec(query)
-        ticket = result.first()
+    try:
+        ticket = await call_tool("get_ticket", {"ticket_id": ticket_id})
+    except Exception as e:
+        return {"error": f"Failed to load ticket via MCP: {e}"}
 
-        if not ticket:
-            return {"error": f"Ticket {ticket_id} not found"}
+    if not ticket:
+        return {"error": f"Ticket {ticket_id} not found"}
 
-        ticket_data = {
-            "id": str(ticket_id),
-            "subject": ticket.subject,
-            "status": ticket.status,
-            "priority": ticket.priority,
-            "category": ticket.category,
-            "messages": [
-                {
-                    "sender": m.sender,
-                    "body": m.body,
-                    "created_at": m.created_at.isoformat(),
-                }
-                for m in sorted(ticket.messages, key=lambda x: x.created_at)
-            ],
-        }
-
-        customer_data = None
-        if ticket.customer:
-            customer_data = {
-                "id": str(ticket.customer.id),
-                "name": ticket.customer.name,
-                "email": ticket.customer.email,
-                "plan": ticket.customer.plan,
-                "account_status": ticket.customer.account_status,
-                "notes": ticket.customer.notes,
-            }
-
-        return {
-            "ticket": ticket_data,
-            "customer": customer_data,
-            "error": None
-        }
+    customer = ticket.get("customer")
+    return {
+        "ticket": {
+            "id": ticket["id"],
+            "subject": ticket["subject"],
+            "status": ticket["status"],
+            "priority": ticket["priority"],
+            "category": ticket.get("category"),
+            "messages": ticket.get("messages", []),
+        },
+        "customer": customer,
+        "error": None,
+    }
 
 
 async def classify(state: CopilotState) -> dict:
@@ -128,48 +103,33 @@ async def retrieve(state: CopilotState) -> dict:
         return {"evidence": []}
 
     # Search query
-    query_parts = []
+    query_parts = [ticket["subject"]]
     if ticket["messages"]:
         last_customer_msg = next(
             (m["body"] for m in reversed(ticket["messages"]) if m["sender"] == "customer"),
             "",
         )
-        query_parts.append(last_customer_msg)
+        if last_customer_msg:
+            query_parts.append(last_customer_msg)
 
-    if classification:
+    if classification and classification.get("category"):
         query_parts.append(classification["category"])
 
     query = " ".join(query_parts)
 
-    # Embeddings + search
-    query_embeddings = embed_texts([query])[0]
-
-    async with AsyncSession(engine) as session:
-        distance = KnowledgeChunk.embedding.cosine_distance(query_embeddings)
-
-        statement = (
-            select(KnowledgeArticle, KnowledgeChunk, distance.label("distance"))
-            .join(KnowledgeArticle)
-            .order_by(distance)
-            .limit(5)
-        )
-
-        result = await session.exec(statement)
-        rows = result.all()
-
-        evidence = [
+    try:
+        results = await call_tool(
+            "search_knowledge",
             {
-                "chunk_id": str(chunk.id),
-                "content": chunk.content,
-                "score": round(1 - float(dist), 4),
-                "article_title": article.title,
-                "category": article.category,
-                "source": article.source,
-            }
-            for article, chunk, dist in rows
-        ]
+                "query": query,
+                "top_k": 5,
+            },
+        )
+    except Exception as e:
+        return {"evidence": [], "error": f"Knowledge search failed via MCP: {e}"}
 
-        return {"evidence": evidence}
+    evidence = results or []
+    return {"evidence": evidence}
 
 
 async def draft(state: CopilotState) -> dict:
@@ -358,17 +318,17 @@ async def record_reply(state: CopilotState) -> dict:
             "status": "rejected",
         }
 
-    ticket_id = UUID(state.get("ticket_id"))
-
-    async with AsyncSession(engine) as session:
-        message = TicketMessage(
-            ticket_id=ticket_id,
-            sender="agent",
-            body=final_body,
-            created_at=datetime.now(timezone.utc),
+    try:
+        await call_tool(
+            "add_ticket_message",
+            {
+                "ticket_id": state["ticket_id"],
+                "body": final_body,
+                "sender": "agent",
+            },
         )
-        session.add(message)
-        await session.commit()
+    except Exception as e:
+        return {"error": f"Failed to record reply via MCP: {e}", "status": "rejected"}
 
     return {
         "final_reply": final_body,

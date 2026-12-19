@@ -18,6 +18,10 @@ class Settings(BaseSettings):
 
     ANTHROPIC_API_KEY: str | None = None
 
+    MCP_SERVER_DIR: str | None = None
+    MCP_SERVER_COMMAND: str = "python"
+    MCP_SERVER_ARGS: str = "-m mcp_server"
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value):
