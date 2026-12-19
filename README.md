@@ -168,3 +168,11 @@ Open [localhost](http://localhost:5173)
 4. Edit the draft and approve it.
 5. Confirm the agent message appears in the ticket thread.
 6. Repeat on an ambiguous ticket and reject the draft.
+
+---
+
+## Docs
+
+- [Architecture](docs/architecture.md) — system design, workflow, MCP boundary
+- [Demo guide](docs/demo.md) — live walkthrough and talk track
+- [Evaluation](docs/evaluation.md) — how to assess quality

@@ -76,7 +76,7 @@ flowchart LR
 
 ### Data store
 
-- Postgres store customers, tickets, messages, articles, and chunks
+- Postgres stores customers, tickets, messages, articles, and chunks
 - pgvector stores embeddings for semantic retrieval
 - LangGraph checkpoints persist interrupted run state
 
@@ -181,7 +181,7 @@ The UI shows retrieved passages so reviewers can judge grounding quality.
 - Quality-check node can force attention on weak or sensitive cases
 - Synthetic data only; no production customer integrations
 
-These constrains are product decisions, not afterthoughts.
+These constraints are product decisions, not afterthoughts.
 
 ---
 
