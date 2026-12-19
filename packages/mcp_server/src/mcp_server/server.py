@@ -9,7 +9,12 @@ mcp = MCPServer("support-ops-mcp")
 
 @mcp.tool()
 async def get_ticket(ticket_id: str) -> str:
-    """Load a support ticket with customer context and message history"""
+    """
+    Load a support ticket with customer context and message history.
+
+    Args:
+        ticket_id: UUID of the ticket to load.
+    """
     async with SessionLocal() as session:
         ticket = await fetch_ticket(session, ticket_id)
         return json.dumps(ticket, ensure_ascii=False)
@@ -21,7 +26,16 @@ async def add_ticket_message(
     body: str,
     sender: str = "agent",
 ) -> str:
-    """Append a message to a ticket"""
+    """
+    Append a message to a ticket.
+    Used after a human approves (or edits) a draft reply.
+    sender should normally be 'agent'.
+
+    Args:
+        ticket_id: UUID of the ticket to load.
+        body: Actual message content.
+        Sender: Author of the message (agent or system).
+    """
     async with SessionLocal() as session:
         result = await add_ticket_message_impl(
             session=session,
@@ -38,7 +52,14 @@ async def search_knowledge(
     top_k: int = 5,
     category: str | None = None,
 ) -> str:
-    """Semantic search over the help center knowledge base"""
+    """
+    Semantic search over the help center knowledge base.
+
+    Args:
+        query: Natural language search query.
+        top_k: Max number of chunks to return (1-10).
+        category: Optional category filter (billing, account, technical, ...).
+    """
     async with SessionLocal() as session:
         results = await search_knowledge_impl(
             session=session,
