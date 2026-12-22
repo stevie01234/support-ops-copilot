@@ -20,6 +20,8 @@ const CopilotPanel = ({ ticketId, onReviewComplete }: Props) => {
 
     const waitingReview = run?.status === "waiting_review" && !reviewResult;
 
+    const reviewResultsAvailable = reviewResult !== null;
+
     const handleRun = async () => {
         setLoading(true);
         setError(null);
@@ -215,7 +217,7 @@ const CopilotPanel = ({ ticketId, onReviewComplete }: Props) => {
                             <button
                                 type="button"
                                 className={styles.approveButton}
-                                disabled={reviewing || !editedBody.trim()}
+                                disabled={reviewing || !editedBody.trim() || reviewResultsAvailable}
                                 onClick={() =>
                                     handleReview(
                                         editedBody.trim() === (run.draft?.body ?? "").trim()
@@ -230,7 +232,7 @@ const CopilotPanel = ({ ticketId, onReviewComplete }: Props) => {
                             <button
                                 type="button"
                                 className={styles.rejectButton}
-                                disabled={reviewing}
+                                disabled={reviewing || reviewResultsAvailable}
                                 onClick={() => handleReview("reject")}
                             >
                                 Reject

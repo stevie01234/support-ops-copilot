@@ -48,13 +48,18 @@ async def submit_review(run_id: str, body: ReviewRequestDto, request: Request):
         "note": body.note,
     }
 
-    result = await graph.ainvoke(
-        Command(resume=decision),
-        config=config,
-    )
+    await graph.ainvoke(Command(resume=decision), config=config)
+    snapshot = await graph.aget_state(config)
+    values = snapshot.values
+
+    status = values.get("status")
+    if body.action == "reject":
+        status = "rejected"
+    elif not status:
+        status = "completed"
 
     return ReviewResponseDto(
         run_id=run_id,
-        status=result.get("status", "completed"),
-        final_reply=result.get("final_reply"),
+        status=status,
+        final_reply=values.get("final_reply"),
     )

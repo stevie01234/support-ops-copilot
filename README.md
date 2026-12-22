@@ -77,7 +77,7 @@ packages/
     frontend/       # React app
     backend/        # FastAPI + LangGraph
     mcp_server/     # MCP tools
-docker_compose.yaml
+docker-compose.yaml
 ```
 
 ---
@@ -168,6 +168,16 @@ Open [localhost](http://localhost:5173)
 4. Edit the draft and approve it.
 5. Confirm the agent message appears in the ticket thread.
 6. Repeat on an ambiguous ticket and reject the draft.
+
+### UI
+
+**Ticket Queue**
+
+![Home Screen](./docs/screens/home.png)
+
+**Ticket Detail + Copilot review panel**
+
+![Ticket Details Screen](./docs/screens/details.png)
 
 ---
 

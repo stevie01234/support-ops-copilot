@@ -291,10 +291,12 @@ def wait_for_review(state: CopilotState) -> dict:
         "classification": state.get("classification"),
     })
 
-    # decision is provided on resume
+    action = (decision or {}).get("action")
+    status = "rejected" if action == "reject" else "running"
+
     return {
         "review_decision": decision,
-        "status": "running",
+        "status": status,
     }
 
 
