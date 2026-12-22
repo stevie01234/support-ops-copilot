@@ -181,6 +181,25 @@ Open [localhost](http://localhost:5173)
 
 ---
 
+## Results
+
+Evaluated on 4 seeded tickets using a 0–2 rubric for classification, retrieval, draft quality, grounding, review signal, and human-loop behavior.
+
+| Ticket | Outcome | Notes |
+|--------|---------|-------|
+| Restricted account / update payment | Approved after review | Strong retrieval; needed softer account-status wording |
+| Password reset email never arrives | Approved after review | Good grounding overall; identity-sensitive details needed human check |
+| SSO setup + billing question | Approved after review | Solid structure; unsupported plan claim caught by quality check |
+| Billing page 403 | Rejected | Over-assumed billing intent; reject path prevented a weak send |
+
+**Average score: 1.67 / 2**
+
+**Main takeaway**: clear tickets were close to send-ready, while weaker drafts were correctly pushed to human review or rejection. No reply was written without explicit approval.
+
+Full writeup: [Evaluation](docs/evaluation.md)
+
+---
+
 ## Docs
 
 - [Architecture](docs/architecture.md) — system design, workflow, MCP boundary
