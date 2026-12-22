@@ -36,8 +36,7 @@ This is a small qualitative sample, not a benchmark. It covers billing, account 
 
 | | |
 |---|---|
-| Run date | [fill in] |
-| Commit | [fill in commit hash] |
+| Run date | 22.12.2026 |
 | LLM | `claude-sonnet-5-5` |
 | Embeddings | `BAAI/bge-base-en-v1.5` |
 | Scored by | Project author (single scorer, single run per ticket) |
